@@ -7,6 +7,8 @@
 <meta name="color-scheme" content="light only">
 <title>해성교회 청소년부 출석 체크</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#eceef1;--ink:#24262a;--sub:#80848c;--key:#fff;--keyb:#f4f5f7;--edge:#cfd2d8;--dark:#34373d;--darkb:#25272b;--darkedge:#131417}
@@ -37,9 +39,12 @@ h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-to
 .clock{margin-top:30px;padding:18px 22px;border-radius:28px;background:linear-gradient(180deg,#f7f8fa,#e9ebee);box-shadow:0 2px 0 #fff inset,0 -1px 0 #d5d8dd inset,0 6px 16px rgba(40,44,52,.07)}
 .clock b{display:block;font-size:46px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
 .clock small{color:var(--sub);font-size:14px}
-#go{width:100%;margin-top:22px;min-height:64px;font-size:19px;font-weight:800;color:#fff;background:linear-gradient(180deg,#4a4d54 0%,var(--darkb) 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 5px 0 var(--darkedge),0 14px 24px rgba(20,22,26,.25)}
-#go:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 1px 0 var(--darkedge),0 4px 8px rgba(20,22,26,.25)}
-#go:disabled{color:#f4f5f7;background:linear-gradient(180deg,#c3c6cc,#b3b6bc);box-shadow:0 4px 0 #9fa2a8;transform:none}
+#go{width:100%;margin-top:22px;min-height:64px;font-size:19px;font-weight:800;color:#18405f;background:linear-gradient(115deg,#a9dcff 0%,#bfe9e0 55%,#d3f3b0 100%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 0 #86b6d3,0 16px 26px rgba(80,150,190,.28)}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 0 #8cbfd9,0 4px 8px rgba(80,150,190,.28)}
+#go:disabled{color:#a3a8b0;background:#e3e5e9;box-shadow:0 2px 0 #d6d8dc inset;transform:none}
+#go.busy,#go.busy:disabled{color:#18405f;background:linear-gradient(115deg,#a9dcff 0%,#bfe9e0 55%,#d3f3b0 100%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 0 #8cbfd9;transform:translateY(4px)}
+.spin{display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-3px;border:3px solid rgba(24,64,95,.25);border-top-color:#18405f;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 #err{color:#b3261e;font-weight:700;text-align:center;margin-top:14px;min-height:24px}
 #done{display:none;text-align:center;padding-top:calc(12vh + env(safe-area-inset-top))}
 .mk{width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#4a4d54,#25272b);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 6px 0 #131417,0 18px 30px rgba(20,22,26,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -97,7 +102,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     $('nm').innerHTML = !loaded ? '<span class="hint loading">명단을 불러오는 중...</span>'
       : G ? R.filter(function (r) { return r[0] === G; }).map(function (r) { return key('data-n', r[1], r[1], N === r[1]); }).join('')
       : '<span class="hint">구분을 먼저 골라주세요.</span>';
-    $('go').disabled = !(G && N);
+    if (!busy) $('go').disabled = !(G && N);
   }
   function tick() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; $('ck').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
   function setRoster(r) { R = r; loaded = true; if (G && !has(G)) { G = N = ''; } draw(); }
@@ -121,36 +126,42 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       document.body.appendChild(d); setTimeout(function (x) { return function () { x.remove(); }; }(d), 2200);
     }
   }
-  $('gr').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b && !b.disabled) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
-  $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); } };
-  // 누르자마자 완료 화면을 보여주고, 기록은 뒤에서 보냄
+  $('gr').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b && !b.disabled && !busy) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
+  $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b && !busy) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); warm(); } };
+  var busy = false, warmAt = Date.now();
+  // 이름을 고르면 구글 서버를 미리 깨워둠 (출석을 누를 때 빨라짐)
+  function warm() {
+    if (Date.now() - warmAt < 20000) return;
+    warmAt = Date.now();
+    fetch(API + '?api=roster', { credentials: 'omit' }).catch(function () {});
+  }
   function send(g, n, tries) {
     fetch(API, { method: 'POST', credentials: 'omit', keepalive: tries === 0, body: JSON.stringify({ grade: g, name: n }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (r.error) return fail(r.error);
+        busy = false; $('go').classList.remove('busy'); $('go').textContent = '출석';
+        $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
         $('dt').textContent = r.time;
         $('dm').textContent = r.dup ? '오늘은 이미 ' + r.time + '에 출석했어요.' : '오늘도 와줘서 고마워요.';
-        $('dm').className = 'note';
+        $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
+        if (!r.dup) confetti();
       })
       .catch(function () {
-        if (tries < 2) return setTimeout(function () { send(g, n, tries + 1); }, 1200);
+        if (tries < 2) return setTimeout(function () { send(g, n, tries + 1); }, 800);
         fail('기록하지 못했어요. 다시 눌러주세요.');
       });
   }
   function fail(msg) {
-    $('done').style.display = 'none'; $('main').style.display = 'block';
-    $('err').textContent = msg; draw(); window.scrollTo(0, document.body.scrollHeight);
+    busy = false; $('go').classList.remove('busy'); $('go').textContent = '출석';
+    $('err').textContent = msg; draw();
   }
   $('go').onclick = function () {
-    var g = G, n = N, d = new Date(), p = function (x) { return ('0' + x).slice(-2); };
-    $('err').textContent = '';
-    $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
-    $('dt').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
-    $('dm').textContent = '기록하는 중...'; $('dm').className = 'note loading';
-    $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
-    confetti();
-    send(g, n, 0);
+    if (busy || !(G && N)) return;
+    busy = true; $('err').textContent = '';
+    $('go').classList.add('busy'); $('go').disabled = true;
+    $('go').innerHTML = '<span class="spin"></span>기록하는 중...';
+    send(G, N, 0);
   };
   $('back').onclick = function () { G = N = ''; draw(); $('done').style.display = 'none'; $('main').style.display = 'block'; window.scrollTo(0, 0); };
   var td = new Date(); $('today').innerHTML = '<b>' + (td.getMonth() + 1) + '월 ' + td.getDate() + '일</b>' + '일월화수목금토'.charAt(td.getDay()) + '요일';
