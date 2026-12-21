@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eceef1">
+<meta name="theme-color" content="#fff6e5">
 <meta name="color-scheme" content="light only">
 <title>해성교회 청소년부 출석 체크</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -62,6 +62,19 @@ h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-to
 @keyframes sh{50%{opacity:.45}}
 .loading{animation:sh 1.2s infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mk path{stroke-dashoffset:0}}
+
+:root{--bg:#fff6e5;--ink:#3a2a14;--edge:#eedbb8;--darkb:#f2643f;--darkedge:#c4472a}
+body{background:radial-gradient(120% 60% at 50% 0%,#fffcf3 0%,var(--bg) 60%)}
+.em{box-shadow:0 0 0 4px var(--bg),0 0 0 5px #eedbb8,0 4px 10px rgba(40,44,52,.10)}
+.hd{border-bottom-color:#eedbb8}
+.row>span,.who,.nm small,.lb{color:#7a4f1f}
+.k.on{background:linear-gradient(180deg,#ff8a66 0%,#f2643f 100%);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 4px 0 #c4472a,0 10px 18px rgba(20,22,26,.18)}
+.mk{background:linear-gradient(180deg,#ff8a66,#f2643f);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 0 #c4472a,0 18px 30px rgba(20,22,26,.18)}
+#go,#go.busy,#go.busy:disabled{color:#4a3300;background:linear-gradient(115deg,#ffe066 0%,#ffc52e 100%)}
+#go{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 0 #d39b0a,0 16px 26px rgba(20,22,26,.15)}
+#go:active,#go.busy{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 0 #d39b0a}
+.spin{border-color:rgba(0,0,0,.15);border-top-color:#4a3300}
+.clock{background:linear-gradient(180deg,#ffffffcc,#ffffff66);box-shadow:0 2px 0 #fff inset,0 -1px 0 #eedbb8 inset,0 6px 16px rgba(40,44,52,.06)}
 </style>
 </head>
 <body>
@@ -118,7 +131,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     });
   }
   function confetti() {
-    var cs = ['#34373d', '#8a8e96', '#c9ccd2', '#ffffff'];
+    var cs = ["#ff8a66", "#ffc52e", "#3ec6b5", "#ffffff"];
     for (var i = 0; i < 28; i++) {
       var d = document.createElement('i'), s = 6 + Math.random() * 8;
       d.className = 'dot';
