@@ -125,7 +125,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
   $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); } };
   // 누르자마자 완료 화면을 보여주고, 기록은 뒤에서 보냄
   function send(g, n, tries) {
-    fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ grade: g, name: n }) })
+    fetch(API, { method: 'POST', credentials: 'omit', keepalive: tries === 0, body: JSON.stringify({ grade: g, name: n }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (r.error) return fail(r.error);
