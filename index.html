@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eceef1">
+<meta name="color-scheme" content="light only">
+<title>해성교회 청소년부 출석 체크</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#eceef1;--ink:#24262a;--sub:#80848c;--key:#fff;--keyb:#f4f5f7;--edge:#cfd2d8;--dark:#34373d;--darkb:#25272b;--darkedge:#131417}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#f8f9fb 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+.w{max-width:480px;margin:auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom))}
+.ch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#4a4d54;background:linear-gradient(#fff,#f3f4f6);padding:8px 16px 8px 12px;border-radius:999px;box-shadow:0 1px 0 #fff inset,0 3px 0 var(--edge),0 8px 18px rgba(40,44,52,.08)}
+.ch i{width:9px;height:9px;border-radius:50%;background:#34373d;box-shadow:0 0 0 3px #e3e5e9}
+h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-top:18px}
+.sub{color:var(--sub);margin-top:4px}
+.lb{font-weight:700;font-size:14px;color:#6b6f77;margin:28px 0 12px;padding-left:4px}
+.row{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:10px;align-items:center;margin-bottom:12px}
+.row>span{font-weight:700;color:#4a4d54;font-size:15px;padding-left:4px}
+.k{font:inherit;font-weight:600;color:var(--ink);min-height:54px;padding:0 18px;border:0;border-radius:999px;cursor:pointer;
+ background:linear-gradient(180deg,var(--key) 0%,var(--keyb) 100%);
+ box-shadow:0 1px 0 #fff inset,0 -2px 0 rgba(0,0,0,.03) inset,0 4px 0 var(--edge),0 10px 18px rgba(40,44,52,.10);
+ transform:translateY(0);transition:transform .08s,box-shadow .08s}
+.k:active{transform:translateY(3px);box-shadow:0 1px 0 #fff inset,0 1px 0 var(--edge),0 3px 6px rgba(40,44,52,.10)}
+.k.on{color:#fff;font-weight:800;background:linear-gradient(180deg,#4a4d54 0%,var(--darkb) 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 0 var(--darkedge),0 10px 18px rgba(20,22,26,.25)}
+.k:disabled{color:#b9bcc2;background:#e6e8eb;box-shadow:0 2px 0 #d9dbdf inset;cursor:default;transform:none}
+.span{grid-column:span 3}
+.names{display:flex;flex-wrap:wrap;gap:10px 10px;padding-bottom:4px}
+.hint{color:#a0a4ab;padding:14px 4px}
+.clock{margin-top:30px;padding:18px 22px;border-radius:28px;background:linear-gradient(180deg,#f7f8fa,#e9ebee);box-shadow:0 2px 0 #fff inset,0 -1px 0 #d5d8dd inset,0 6px 16px rgba(40,44,52,.07)}
+.clock b{display:block;font-size:46px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock small{color:var(--sub);font-size:14px}
+#go{width:100%;margin-top:22px;min-height:64px;font-size:19px;font-weight:800;color:#fff;background:linear-gradient(180deg,#4a4d54 0%,var(--darkb) 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 5px 0 var(--darkedge),0 14px 24px rgba(20,22,26,.25)}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 1px 0 var(--darkedge),0 4px 8px rgba(20,22,26,.25)}
+#go:disabled{color:#f4f5f7;background:linear-gradient(180deg,#c3c6cc,#b3b6bc);box-shadow:0 4px 0 #9fa2a8;transform:none}
+#err{color:#b3261e;font-weight:700;text-align:center;margin-top:14px;min-height:24px}
+#done{display:none;text-align:center;padding-top:calc(12vh + env(safe-area-inset-top))}
+.mk{width:104px;height:104px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#4a4d54,#25272b);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 6px 0 #131417,0 18px 30px rgba(20,22,26,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.mk svg{width:52px;height:52px}
+.mk path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s .25s ease-out forwards}
+.bless{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:34px;line-height:1.25}
+.who{font-size:20px;font-weight:700;color:#4a4d54;margin-top:12px}
+.tm{display:inline-block;margin-top:22px;padding:12px 26px;border-radius:999px;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(#fff,#f3f4f6);box-shadow:0 1px 0 #fff inset,0 4px 0 var(--edge),0 10px 18px rgba(40,44,52,.10)}
+.note{color:var(--sub);margin-top:16px}
+#back{margin-top:40px;padding:0 30px}
+.dot{position:fixed;border-radius:50%;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fall{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(60vh) scale(.6);opacity:0}}
+@keyframes sh{50%{opacity:.45}}
+.loading{animation:sh 1.2s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mk path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="w" id="main">
+  <div class="ch"><i></i>해성교회 청소년부</div>
+  <h1>출석 체크</h1>
+  <p class="sub">구분과 이름을 누르고 출석을 눌러주세요.</p>
+  <p class="lb">구분</p>
+  <div id="gr"></div>
+  <p class="lb">이름</p>
+  <div class="names" id="nm"><span class="hint">구분을 먼저 골라주세요.</span></div>
+  <div class="clock"><b id="ck">--:--:--</b><small>출석을 누르는 순간의 시간이 기록돼요</small></div>
+  <button class="k" id="go" disabled>출석</button>
+  <p id="err" role="status"></p>
+</div>
+<div class="w" id="done">
+  <div class="mk"><svg viewBox="0 0 52 52" fill="none"><path d="M14 27l8 8 16-18" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <p class="bless">환영하고<br>축복해</p>
+  <p class="who" id="dn"></p>
+  <p class="tm" id="dt"></p>
+  <p class="note" id="dm"></p>
+  <button class="k" id="back">처음으로</button>
+</div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRAwe1F5H16aztyIm3s3R2kSjun6PEfXG3mli6dHW/exec';
+(function () {
+  var R = [], G = '', N = '', loaded = false;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var has = function (g) { return R.some(function (r) { return r[0] === g; }); };
+  function key(attr, v, text, on, cls) {
+    return '<button class="k ' + (on ? 'on ' : '') + (cls || '') + '" ' + attr + '="' + esc(v) + '"' + (attr === 'data-g' && loaded && !has(v) ? ' disabled' : '') + '>' + esc(text) + '</button>';
+  }
+  function draw() {
+    $('gr').innerHTML = ['중등부', '고등부'].map(function (d) {
+      return '<div class="row"><span>' + d + '</span>' + [1, 2, 3].map(function (y) { var v = d + ' ' + y + '학년'; return key('data-g', v, y + '학년', G === v); }).join('') + '</div>';
+    }).join('') + '<div class="row"><span>교사</span>' + key('data-g', '교사', '선생님', G === '교사', 'span') + '</div>';
+    $('nm').innerHTML = !loaded ? '<span class="hint loading">명단을 불러오는 중...</span>'
+      : G ? R.filter(function (r) { return r[0] === G; }).map(function (r) { return key('data-n', r[1], r[1], N === r[1]); }).join('')
+      : '<span class="hint">구분을 먼저 골라주세요.</span>';
+    $('go').disabled = !(G && N);
+  }
+  function tick() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; $('ck').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  function setRoster(r) { R = r; loaded = true; if (G && !has(G)) { G = N = ''; } draw(); }
+  try { var c = JSON.parse(localStorage.getItem('roster') || 'null'); if (c && c.length) setRoster(c); } catch (e) {}
+  function loadRoster(n) {
+    fetch(API + '?api=roster', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.roster) throw 0;
+      setRoster(d.roster); try { localStorage.setItem('roster', JSON.stringify(d.roster)); } catch (e) {}
+      $('err').textContent = '';
+    }).catch(function () {
+      if (n < 2) return setTimeout(function () { loadRoster(n + 1); }, 1500);
+      if (!loaded) $('err').textContent = '명단을 불러오지 못했어요. 화면을 새로고침해 주세요.';
+    });
+  }
+  function confetti() {
+    var cs = ['#34373d', '#8a8e96', '#c9ccd2', '#ffffff'];
+    for (var i = 0; i < 28; i++) {
+      var d = document.createElement('i'), s = 6 + Math.random() * 8;
+      d.className = 'dot';
+      d.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (Math.random() * 100) + 'vw;top:' + (-5 + Math.random() * 25) + 'vh;background:' + cs[i % 4] + ';box-shadow:0 2px 0 rgba(0,0,0,.12);animation-delay:' + (Math.random() * .4) + 's';
+      document.body.appendChild(d); setTimeout(function (x) { return function () { x.remove(); }; }(d), 2200);
+    }
+  }
+  $('gr').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b && !b.disabled) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
+  $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); } };
+  $('go').onclick = function () {
+    var g = G, n = N;
+    $('go').disabled = true; $('go').textContent = '기록하는 중...';
+    fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ grade: g, name: n }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        $('go').textContent = '출석';
+        if (r.error) { $('err').textContent = r.error; draw(); return; }
+        $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
+        $('dt').textContent = r.time;
+        $('dm').textContent = r.dup ? '오늘은 이미 이 시간에 출석했어요.' : '오늘도 와줘서 고마워요.';
+        $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
+        if (!r.dup) confetti();
+      })
+      .catch(function () { $('go').textContent = '출석'; $('err').textContent = '기록하지 못했어요. 잠시 뒤 다시 눌러주세요.'; draw(); });
+  };
+  $('back').onclick = function () { G = N = ''; draw(); $('done').style.display = 'none'; $('main').style.display = 'block'; window.scrollTo(0, 0); };
+  tick(); setInterval(tick, 1000); draw(); loadRoster(0);
+})();
+</script>
+</body>
+</html>
