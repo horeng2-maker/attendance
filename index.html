@@ -123,21 +123,34 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
   }
   $('gr').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b && !b.disabled) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
   $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); } };
-  $('go').onclick = function () {
-    var g = G, n = N;
-    $('go').disabled = true; $('go').textContent = '기록하는 중...';
+  // 누르자마자 완료 화면을 보여주고, 기록은 뒤에서 보냄
+  function send(g, n, tries) {
     fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ grade: g, name: n }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        $('go').textContent = '출석';
-        if (r.error) { $('err').textContent = r.error; draw(); return; }
-        $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
+        if (r.error) return fail(r.error);
         $('dt').textContent = r.time;
-        $('dm').textContent = r.dup ? '오늘은 이미 이 시간에 출석했어요.' : '오늘도 와줘서 고마워요.';
-        $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
-        if (!r.dup) confetti();
+        $('dm').textContent = r.dup ? '오늘은 이미 ' + r.time + '에 출석했어요.' : '오늘도 와줘서 고마워요.';
+        $('dm').className = 'note';
       })
-      .catch(function () { $('go').textContent = '출석'; $('err').textContent = '기록하지 못했어요. 잠시 뒤 다시 눌러주세요.'; draw(); });
+      .catch(function () {
+        if (tries < 2) return setTimeout(function () { send(g, n, tries + 1); }, 1200);
+        fail('기록하지 못했어요. 다시 눌러주세요.');
+      });
+  }
+  function fail(msg) {
+    $('done').style.display = 'none'; $('main').style.display = 'block';
+    $('err').textContent = msg; draw(); window.scrollTo(0, document.body.scrollHeight);
+  }
+  $('go').onclick = function () {
+    var g = G, n = N, d = new Date(), p = function (x) { return ('0' + x).slice(-2); };
+    $('err').textContent = '';
+    $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
+    $('dt').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+    $('dm').textContent = '기록하는 중...'; $('dm').className = 'note loading';
+    $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
+    confetti();
+    send(g, n, 0);
   };
   $('back').onclick = function () { G = N = ''; draw(); $('done').style.display = 'none'; $('main').style.display = 'block'; window.scrollTo(0, 0); };
   var td = new Date(); $('today').innerHTML = '<b>' + (td.getMonth() + 1) + '월 ' + td.getDate() + '일</b>' + '일월화수목금토'.charAt(td.getDay()) + '요일';
