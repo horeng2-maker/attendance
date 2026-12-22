@@ -116,7 +116,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     return '<button class="k ' + (on ? 'on ' : '') + (cls || '') + '" ' + attr + '="' + esc(v) + '"' + (attr === 'data-g' && loaded && !has(v) ? ' disabled' : '') + '>' + esc(text) + '</button>';
   }
   function draw() {
-    var depts = [['중등부', '중등부'], ['고등부', '고등부'], ['교사', '선생님']];
+    var depts = [['중등부', '중등부'], ['고등부', '고등부'], ['교사', '교사']];
     var hasD = function (d) { return R.some(function (r) { return r[0].indexOf(d) === 0; }); };
     $('gr').innerHTML = '<div class="seg">' + depts.map(function (x) {
       return '<button data-d="' + x[0] + '" class="' + (D === x[0] ? 'on' : '') + '"' + (loaded && !hasD(x[0]) ? ' disabled' : '') + '>' + x[1] + '</button>';
@@ -126,7 +126,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     }).join('') + '</div>');
     $('nm').innerHTML = !loaded ? '<span class="hint loading">명단을 불러오는 중...</span>'
       : G ? R.filter(function (r) { return r[0] === G; }).map(function (r) { return key('data-n', r[1], r[1], N === r[1]); }).join('')
-      : '<span class="hint">' + (D ? '학년을 먼저 골라주세요.' : '중등부, 고등부, 선생님 중에서 먼저 골라주세요.') + '</span>';
+      : '<span class="hint">' + (D ? '학년을 먼저 골라주세요.' : '중등부, 고등부, 교사 중에서 먼저 골라주세요.') + '</span>';
     if (!busy) $('go').disabled = !(G && N);
   }
   function tick() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; $('ck').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
