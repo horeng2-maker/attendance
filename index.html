@@ -75,14 +75,21 @@ body{background:radial-gradient(120% 60% at 50% 0%,#fffcf3 0%,var(--bg) 60%)}
 #go:active,#go.busy{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 0 #d39b0a}
 .spin{border-color:rgba(0,0,0,.15);border-top-color:#4a3300}
 .clock{background:linear-gradient(180deg,#ffffffcc,#ffffff66);box-shadow:0 2px 0 #fff inset,0 -1px 0 #eedbb8 inset,0 6px 16px rgba(40,44,52,.06)}
+
+.lb{font-size:13px;font-weight:700;color:#a8875a;margin:26px 0 10px;padding-left:4px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:999px;background:#f6e6cc;box-shadow:0 2px 4px rgba(160,110,40,.15) inset}
+.seg button{border:0;font:inherit;font-weight:700;font-size:16px;color:#8a6a3f;background:none;min-height:46px;border-radius:999px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.seg button.on{background:linear-gradient(180deg,#fff,#fff7ea);color:#c4472a;font-weight:800;box-shadow:0 3px 0 #e8cfa6,0 6px 12px rgba(160,110,40,.18)}
+.seg button:disabled{color:#cdb894;cursor:default}
+.yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.k:disabled,#go:disabled{color:#c9b28c;background:#f3e7d2;box-shadow:0 2px 0 #eadbc0 inset}
 </style>
 </head>
 <body>
 <div class="w" id="main">
   <div class="hd"><span class="em"><img src="data:image/png;base64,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" alt="해성교회"></span><span class="nm"><small>해성교회</small><b>청소년부</b></span><span class="dt" id="today"></span></div>
   <h1>출석 체크</h1>
-  <p class="sub">구분과 이름을 누르고 출석을 눌러주세요.</p>
-  <p class="lb">구분</p>
+  <p class="lb">누구인가요?</p>
   <div id="gr"></div>
   <p class="lb">이름</p>
   <div class="names" id="nm"><span class="hint">구분을 먼저 골라주세요.</span></div>
@@ -101,7 +108,7 @@ body{background:radial-gradient(120% 60% at 50% 0%,#fffcf3 0%,var(--bg) 60%)}
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRAwe1F5H16aztyIm3s3R2kSjun6PEfXG3mli6dHW/exec';
 (function () {
-  var R = [], G = '', N = '', loaded = false;
+  var R = [], D = '', G = '', N = '', loaded = false;
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var has = function (g) { return R.some(function (r) { return r[0] === g; }); };
@@ -109,16 +116,21 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     return '<button class="k ' + (on ? 'on ' : '') + (cls || '') + '" ' + attr + '="' + esc(v) + '"' + (attr === 'data-g' && loaded && !has(v) ? ' disabled' : '') + '>' + esc(text) + '</button>';
   }
   function draw() {
-    $('gr').innerHTML = ['중등부', '고등부'].map(function (d) {
-      return '<div class="row"><span>' + d + '</span>' + [1, 2, 3].map(function (y) { var v = d + ' ' + y + '학년'; return key('data-g', v, y + '학년', G === v); }).join('') + '</div>';
-    }).join('') + '<div class="row"><span>교사</span>' + key('data-g', '교사', '선생님', G === '교사', 'span') + '</div>';
+    var depts = [['중등부', '중등부'], ['고등부', '고등부'], ['교사', '선생님']];
+    var hasD = function (d) { return R.some(function (r) { return r[0].indexOf(d) === 0; }); };
+    $('gr').innerHTML = '<div class="seg">' + depts.map(function (x) {
+      return '<button data-d="' + x[0] + '" class="' + (D === x[0] ? 'on' : '') + '"' + (loaded && !hasD(x[0]) ? ' disabled' : '') + '>' + x[1] + '</button>';
+    }).join('') + '</div>' + (D === '교사' ? '' : '<div class="yr">' + [1, 2, 3].map(function (y) {
+      var v = (D || '중등부') + ' ' + y + '학년';
+      return '<button class="k' + (G === v ? ' on' : '') + '" data-g="' + esc(v) + '"' + (!D || (loaded && !has(v)) ? ' disabled' : '') + '>' + y + '학년</button>';
+    }).join('') + '</div>');
     $('nm').innerHTML = !loaded ? '<span class="hint loading">명단을 불러오는 중...</span>'
       : G ? R.filter(function (r) { return r[0] === G; }).map(function (r) { return key('data-n', r[1], r[1], N === r[1]); }).join('')
-      : '<span class="hint">구분을 먼저 골라주세요.</span>';
+      : '<span class="hint">' + (D ? '학년을 먼저 골라주세요.' : '중등부, 고등부, 선생님 중에서 먼저 골라주세요.') + '</span>';
     if (!busy) $('go').disabled = !(G && N);
   }
   function tick() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; $('ck').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
-  function setRoster(r) { R = r; loaded = true; if (G && !has(G)) { G = N = ''; } draw(); }
+  function setRoster(r) { R = r; loaded = true; if (G && !has(G)) { D = G = N = ''; } draw(); }
   try { var c = JSON.parse(localStorage.getItem('roster') || 'null'); if (c && c.length) setRoster(c); } catch (e) {}
   function loadRoster(n) {
     fetch(API + '?api=roster', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -139,7 +151,10 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       document.body.appendChild(d); setTimeout(function (x) { return function () { x.remove(); }; }(d), 2200);
     }
   }
-  $('gr').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b && !b.disabled && !busy) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
+  $('gr').onclick = function (e) {
+    var t = e.target.closest('[data-d]');
+    if (t && !t.disabled && !busy) { D = t.getAttribute('data-d'); G = D === '교사' ? '교사' : ''; N = ''; $('err').textContent = ''; draw(); return; }
+    var b = e.target.closest('[data-g]'); if (b && !b.disabled && !busy) { G = b.getAttribute('data-g'); N = ''; $('err').textContent = ''; draw(); } };
   $('nm').onclick = function (e) { var b = e.target.closest('[data-n]'); if (b && !busy) { N = b.getAttribute('data-n'); $('err').textContent = ''; draw(); warm(); } };
   var busy = false, warmAt = Date.now();
   // 이름을 고르면 구글 서버를 미리 깨워둠 (출석을 누를 때 빨라짐)
@@ -176,7 +191,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     $('go').innerHTML = '<span class="spin"></span>기록하는 중...';
     send(G, N, 0);
   };
-  $('back').onclick = function () { G = N = ''; draw(); $('done').style.display = 'none'; $('main').style.display = 'block'; window.scrollTo(0, 0); };
+  $('back').onclick = function () { D = G = N = ''; draw(); $('done').style.display = 'none'; $('main').style.display = 'block'; window.scrollTo(0, 0); };
   var td = new Date(); $('today').innerHTML = '<b>' + (td.getMonth() + 1) + '월 ' + td.getDate() + '일</b>' + '일월화수목금토'.charAt(td.getDay()) + '요일';
   tick(); setInterval(tick, 1000); draw(); loadRoster(0);
 })();
