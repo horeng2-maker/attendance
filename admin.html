@@ -76,8 +76,11 @@ td.nmc{font-weight:800}
 #login{max-width:400px;margin:12vh auto 0;text-align:center}
 #login h1{margin-top:22px}
 #login p{color:var(--sub);margin:6px 0 22px}
-#login input[type=password]{width:100%;min-height:56px;border:0;border-radius:999px;padding:0 22px;font-size:18px;text-align:center;background:#fff;box-shadow:0 0 0 1px var(--line) inset,0 4px 10px rgba(160,110,40,.08)}
+#pin{width:100%;min-height:56px;border:0;border-radius:999px;padding:0 22px;font-size:18px;text-align:center;background:#fff;box-shadow:0 0 0 1px var(--line) inset,0 4px 10px rgba(160,110,40,.08)}
 #login .k{width:100%;min-height:56px;margin-top:14px;font-size:17px}
+#login .pw{position:relative}
+#login .pw #pin{padding:0 76px}
+#eye{position:absolute;right:8px;top:8px;bottom:8px;border:0;border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;color:#7a4f1f;background:#fff7ea;box-shadow:0 0 0 1px var(--line) inset;cursor:pointer}
 #login label input{width:20px;height:20px;accent-color:#f2643f}
 #login label{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;color:#7a4f1f;font-weight:600}
 #lerr{color:#b3261e;font-weight:700;min-height:24px;margin-top:12px}
@@ -89,7 +92,7 @@ td.nmc{font-weight:800}
   <div class="em" style="margin:auto;width:72px;height:72px"><img src="data:image/png;base64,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" alt="해성교회" style="height:46px"></div>
   <h1>출석 관리</h1>
   <p>해성교회 청소년부 교사용 페이지예요.</p>
-  <form id="lf"><input id="pin" type="password" autocomplete="current-password" placeholder="관리자 비밀번호">
+  <form id="lf"><div class="pw"><input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" lang="en" placeholder="관리자 비밀번호"><button type="button" id="eye">보기</button></div>
   <label><input type="checkbox" id="keep" checked> 이 기기에서 기억하기</label>
   <button class="k main" id="lb">들어가기</button></form>
   <p id="lerr"></p>
@@ -184,7 +187,8 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     render();
   }
   $('lf').onsubmit = function (e) {
-    e.preventDefault(); KEY = $('pin').value.trim(); if (!KEY) return;
+    e.preventDefault(); KEY = $('pin').value.normalize('NFKC').trim(); if (!KEY) return;
+    if (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(KEY)) { $('lerr').textContent = '한글이 입력됐어요. 키보드를 영어로 바꿔서 다시 입력해 주세요.'; return; }
     $('lerr').textContent = ''; $('lb').textContent = '확인하는 중...';
     load().then(function (d) {
       $('lb').textContent = '들어가기';
@@ -193,6 +197,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       enter(d);
     }).catch(function () { $('lb').textContent = '들어가기'; $('lerr').textContent = '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; });
   };
+  $('eye').onclick = function () { var p = $('pin'), sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; $('eye').textContent = sh ? '숨기기' : '보기'; p.focus(); };
   $('lo').onclick = function () { try { localStorage.removeItem('adminKey'); } catch (x) {} KEY = ''; DATA = null; $('pin').value = ''; $('app').hidden = true; $('login').hidden = false; };
   $('rf').onclick = function () { load().then(function (d) { if (d.error) return alertBox(d.error); enter(d); }).catch(function () {}); };
   function alertBox(m) { $('upd').textContent = m; }
