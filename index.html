@@ -99,7 +99,7 @@ body{background:radial-gradient(120% 60% at 50% 0%,#fffcf3 0%,var(--bg) 60%)}
 </div>
 <div class="w" id="done">
   <div class="mk"><svg viewBox="0 0 52 52" fill="none"><path d="M14 27l8 8 16-18" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <p class="bless">환영하고<br>축복해</p>
+  <p class="bless" id="bl">환영하고<br>축복해</p>
   <p class="who" id="dn"></p>
   <p class="tm" id="dt"></p>
   <p class="note" id="dm"></p>
@@ -170,8 +170,10 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
         if (r.error) return fail(r.error);
         busy = false; $('go').classList.remove('busy'); $('go').textContent = '출석';
         $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
+        $('bl').innerHTML = g === '교사' ? '사랑합니다' : '환영하고<br>축복해';
         $('dt').textContent = r.time;
-        $('dm').textContent = r.dup ? '오늘은 이미 ' + r.time + '에 출석했어요.' : '오늘도 와줘서 고마워요.';
+        var T = g === '교사';
+        $('dm').textContent = r.dup ? '오늘은 이미 ' + r.time + (T ? '에 출석하셨어요.' : '에 출석했어요.') : (T ? '오늘도 함께해 주셔서 감사합니다.' : '오늘도 와줘서 고마워요.');
         $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
         if (!r.dup) confetti();
       })
