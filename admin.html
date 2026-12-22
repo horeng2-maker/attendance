@@ -48,6 +48,18 @@ h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:22px 0 4px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:14px}
 .chip small{color:var(--sub);font-weight:700;font-size:12px}
 .chip.ab{background:#fff0ea;box-shadow:0 0 0 1px #ffd2c2;color:#b4532f}
+.dn{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.d{display:flex;align-items:center;gap:16px;background:#fff7ea;border-radius:22px;padding:16px}
+.d svg{width:118px;height:118px;flex:none}
+.d h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.d .l{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:4px 0}
+.d .l i{width:11px;height:11px;border-radius:4px;display:inline-block}
+.d .l b{font-size:18px;margin-left:auto;padding-left:10px}
+.d .t{color:var(--sub);font-size:13px;font-weight:600;margin-top:6px}
+.tline{margin-top:12px;color:#7a4f1f;font-weight:700;font-size:14px}
+.tline b{color:var(--ink)}
+#mo .bar{max-width:110px}
+#trend svg{display:block;width:100%;height:220px}
 .grp{margin-bottom:12px}
 .gh{font-weight:800;font-size:14px;color:#3a2a14;margin-bottom:6px}
 .gh span{color:var(--sub);font-weight:700;margin-left:2px}
@@ -115,8 +127,8 @@ td.nmc{font-weight:800}
     <p class="cap" id="lastC"></p>
     <div class="g2">
       <div>
-        <div class="big"><b id="lastN">0</b><span id="lastOf"></span><em id="lastR"></em></div>
-        <div class="split" id="lastSplit"></div>
+        <div class="dn" id="lastD"></div>
+        <p class="tline" id="tch"></p>
       </div>
       <div>
         <p class="sec" style="margin-top:0">출석 <span class="tag" id="inN"></span></p>
@@ -132,19 +144,21 @@ td.nmc{font-weight:800}
     <div class="seg" id="dep"></div>
   </div>
 
-  <div class="g2">
-    <div class="card">
-      <h2>주별 출석 인원</h2>
-      <p class="cap" id="wkC"></p>
-      <div class="chart" id="wk"></div>
-      <div class="leg"><span><i class="dot" style="background:var(--mid)"></i>중등부</span><span><i class="dot" style="background:var(--high)"></i>고등부</span><span><i class="dot" style="background:var(--tch)"></i>교사</span></div>
-    </div>
-    <div class="card">
-      <h2>월별 평균 출석</h2>
-      <p class="cap">한 달 동안 예배 한 번당 평균 인원이에요.</p>
-      <div class="chart" id="mo"></div>
-      <div class="split" id="sum"></div>
-    </div>
+  <div class="card">
+    <h2>기간 출석률</h2>
+    <p class="cap" id="wkC"></p>
+    <div class="dn" id="perD"></div>
+    <p class="sec" style="margin-top:22px">주별 출석률 변화</p>
+    <div id="trend"></div>
+    <div class="leg"><span><i class="dot" style="background:var(--mid)"></i>중등부</span><span><i class="dot" style="background:var(--high)"></i>고등부</span></div>
+  </div>
+
+  <div class="card">
+    <h2>월별 평균 출석</h2>
+    <p class="cap">학생만 셌어요. 한 달 동안 예배 한 번당 평균 인원이에요.</p>
+    <div class="chart" id="mo"></div>
+    <div class="leg"><span><i class="dot" style="background:var(--mid)"></i>중등부</span><span><i class="dot" style="background:var(--high)"></i>고등부</span></div>
+    <div class="split" id="sum"></div>
   </div>
 
   <div class="card warn">
@@ -244,19 +258,17 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     var last = DATA.days[DATA.days.length - 1];
     if (!last) {
       $('lastT').textContent = '아직 기록이 없어요'; $('lastC').textContent = '첫 출석이 기록되면 여기에 나와요.';
-      ['inList', 'outList', 'wk', 'mo', 'miss', 'pp', 'lastSplit', 'sum'].forEach(function (i) { $(i).innerHTML = ''; });
+      ['inList', 'outList', 'trend', 'perD', 'mo', 'miss', 'pp', 'lastD', 'sum', 'tch'].forEach(function (i) { $(i).innerHTML = ''; });
       return;
     }
     var day = DATA.byDay[last], ents = Object.keys(day).map(function (k) { return day[k]; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
     $('lastT').textContent = '최근 예배 · ' + mdk(last) + ' ' + '일월화수목금토'.charAt(new Date(last + 'T00:00:00').getDay()) + '요일';
     $('lastC').textContent = '가장 최근에 출석 기록이 있는 날이에요.';
-    var stIn = ents.filter(function (e) { return e.dep !== '교사'; }).length;
-    $('lastN').textContent = stIn; $('lastOf').textContent = '/ 학생 ' + students.length + '명 출석';
-    $('lastR').textContent = pct(stIn, students.length) + '%';
-    $('lastSplit').innerHTML = ['중등부', '고등부', '교사'].map(function (dp) {
-      var tot = P.filter(function (p) { return p.dep === dp; }).length, c = ents.filter(function (e) { return e.dep === dp; }).length;
-      return '<div><small><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + '</small><b>' + c + '</b><i> / ' + tot + '명</i></div>';
+    var totOf = function (dp) { return P.filter(function (p) { return p.dep === dp; }).length; };
+    $('lastD').innerHTML = ['중등부', '고등부'].map(function (dp) {
+      var c = ents.filter(function (e) { return e.dep === dp; }).length; return dcard(dp, c, totOf(dp));
     }).join('');
+    $('tch').innerHTML = '교사 출석 <b>' + ents.filter(function (e) { return e.dep === '교사'; }).length + '</b> / ' + totOf('교사') + '명';
     $('inN').textContent = ents.length + '명';
     var byName = function (a, b) { return a.localeCompare(b, 'ko'); };
     var group = function (list, deps, ab) {
@@ -273,25 +285,27 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     $('outN').textContent = outs.length + '명';
     $('outList').innerHTML = group(outs.map(function (p) { return { n: p.n, dep: p.dep }; }), ['중등부', '고등부'], true);
 
-    // 주별 차트
+    // 기간 출석률 (학생만)
     var ds = periodDays();
-    $('wkC').textContent = PERS.filter(function (x) { return x[0] === PER; })[0][1] + ' · 예배 ' + ds.length + '번';
+    var sdeps = (DEP === '중등부' || DEP === '고등부') ? [DEP] : ['중등부', '고등부'];
+    $('wkC').textContent = PERS.filter(function (x) { return x[0] === PER; })[0][1] + ' · 예배 ' + ds.length + '번 평균이에요. 출석 인원은 예배 한 번에 평균 몇 명이 왔는지예요.';
     var cnt = function (d, dp) { var o = DATA.byDay[d]; return Object.keys(o).filter(function (k) { return o[k].dep === dp; }).length; };
-    var deps = DEP === 'all' ? ['중등부', '고등부', '교사'] : [DEP];
-    var rows = ds.map(function (d) { return { l: md(d), v: deps.map(function (dp) { return [dp, cnt(d, dp)]; }) }; });
-    bars('wk', rows);
-    var wk = $('wk'); wk.scrollLeft = wk.scrollWidth;
+    var avgOf = function (dp) { return ds.length ? ds.reduce(function (a, d) { return a + cnt(d, dp); }, 0) / ds.length : 0; };
+    $('perD').innerHTML = sdeps.map(function (dp) { return dcard(dp, Math.round(avgOf(dp) * 10) / 10, totOf(dp)); }).join('');
+    LINES = sdeps.map(function (dp) { var t = totOf(dp); return { dp: dp, pts: ds.map(function (d) { return t ? cnt(d, dp) / t : 0; }) }; });
+    LABELS = ds.map(md);
+    trend();
 
-    // 월별 평균
+    // 월별 평균 (학생만)
     var months = {};
     ds.forEach(function (d) { var m = d.slice(0, 7); (months[m] = months[m] || []).push(d); });
     var mk = Object.keys(months).sort();
     bars('mo', mk.map(function (m) {
-      return { l: Number(m.slice(5)) + '월', v: deps.map(function (dp) {
+      return { l: Number(m.slice(5)) + '월', v: sdeps.map(function (dp) {
         var s = months[m].reduce(function (a, d) { return a + cnt(d, dp); }, 0); return [dp, Math.round(s / months[m].length * 10) / 10];
       }) };
     }));
-    var totals = ds.map(function (d) { return deps.reduce(function (a, dp) { return a + cnt(d, dp); }, 0); });
+    var totals = ds.map(function (d) { return sdeps.reduce(function (a, dp) { return a + cnt(d, dp); }, 0); });
     var avg = totals.length ? totals.reduce(function (a, b) { return a + b; }, 0) / totals.length : 0;
     var mx = totals.length ? Math.max.apply(null, totals) : 0, mxd = ds[totals.indexOf(mx)];
     $('sum').innerHTML = '<div><small>평균 출석</small><b>' + (Math.round(avg * 10) / 10) + '</b><i>명</i></div>'
@@ -334,6 +348,39 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       }).join('') + '</tbody>';
     if (!list.length) $('pp').innerHTML += '<tr><td colspan="5" class="empty">해당하는 사람이 없어요.</td></tr>';
   }
+  // 원그래프 카드
+  function dcard(dp, a, tot) {
+    var p = tot ? Math.min(1, a / tot) : 0, r = 46, c = 2 * Math.PI * r, col = COL[dp], ab = Math.max(0, Math.round((tot - a) * 10) / 10);
+    return '<div class="d"><svg viewBox="0 0 118 118"><circle cx="59" cy="59" r="' + r + '" fill="none" stroke="#ffe1d6" stroke-width="18"/>'
+      + '<circle cx="59" cy="59" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="18" stroke-dasharray="' + (c * p) + ' ' + c + '" transform="rotate(-90 59 59)"/>'
+      + '<text x="59" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="#3a2a14">' + Math.round(p * 100) + '%</text>'
+      + '<text x="59" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#a8875a">출석률</text></svg>'
+      + '<div style="flex:1"><h3>' + dp + '</h3><div class="l"><i style="background:' + col + '"></i>출석<b>' + a + '명</b></div>'
+      + '<div class="l"><i style="background:#ffe1d6"></i>결석<b>' + ab + '명</b></div><div class="t">재적 ' + tot + '명</div></div></div>';
+  }
+  // 주별 출석률 꺾은선
+  var LINES = [], LABELS = [];
+  function trend() {
+    var el = $('trend'), W = Math.max(280, el.clientWidth || 600), H = 220, L = 40, R = 16, T = 14, B = 30, n = LABELS.length;
+    if (!n) { el.innerHTML = '<p class="empty">이 기간에는 예배 기록이 없어요.</p>'; return; }
+    var x = function (i) { return n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1); }, y = function (v) { return T + (H - T - B) * (1 - v); };
+    var g = [0, .5, 1].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#f1dfbf" stroke-dasharray="' + (v ? '4 4' : '') + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="#a8875a">' + (v * 100) + '%</text>'; }).join('');
+    var step = Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 46)));
+    var xl = LABELS.map(function (l, i) { return (i % step && i !== n - 1) ? '' : '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#a8875a">' + l + '</text>'; }).join('');
+    var used = [];
+    var ln = LINES.map(function (s) {
+      var ly = y(s.pts[n - 1]) - 10;
+      if (used.some(function (u) { return Math.abs(u - ly) < 15; })) ly = y(s.pts[n - 1]) + 20;
+      used.push(ly);
+      var c = COL[s.dp], d = s.pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+      var last = s.pts[n - 1];
+      return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+        + (n <= 20 ? s.pts.map(function (v, i) { return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3.5" fill="#fff" stroke="' + c + '" stroke-width="2.5"/>'; }).join('') : '')
+        + '<text x="' + Math.min(x(n - 1), W - R - 4) + '" y="' + ly + '" text-anchor="end" font-size="12" font-weight="800" fill="' + c + '">' + Math.round(last * 100) + '%</text>';
+    }).join('');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px">' + g + xl + ln + '</svg>';
+  }
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (DATA) trend(); }, 150); });
   function bars(id, rows) {
     var mx = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r.v.reduce(function (a, b) { return a + b[1]; }, 0); }).concat([0])));
     $(id).innerHTML = rows.length ? rows.map(function (r) {
