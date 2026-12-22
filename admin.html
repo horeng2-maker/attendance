@@ -48,6 +48,9 @@ h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:22px 0 4px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:14px}
 .chip small{color:var(--sub);font-weight:700;font-size:12px}
 .chip.ab{background:#fff0ea;box-shadow:0 0 0 1px #ffd2c2;color:#b4532f}
+.grp{margin-bottom:12px}
+.gh{font-weight:800;font-size:14px;color:#3a2a14;margin-bottom:6px}
+.gh span{color:var(--sub);font-weight:700;margin-left:2px}
 .sec{font-weight:800;font-size:14px;margin:14px 0 8px;color:#7a4f1f}
 .chart{display:flex;align-items:stretch;gap:6px;height:210px;overflow-x:auto;overflow-y:hidden}
 .bar{flex:1 0 28px;max-width:56px;display:flex;flex-direction:column;height:100%}
@@ -116,10 +119,10 @@ td.nmc{font-weight:800}
         <div class="split" id="lastSplit"></div>
       </div>
       <div>
-        <p class="sec" style="margin-top:0">출석한 사람 <span class="tag" id="inN"></span></p>
-        <div class="chips" id="inList"></div>
-        <p class="sec">안 온 학생 <span class="tag" id="outN"></span></p>
-        <div class="chips" id="outList"></div>
+        <p class="sec" style="margin-top:0">출석 <span class="tag" id="inN"></span></p>
+        <div id="inList"></div>
+        <p class="sec">결석 <span class="tag" id="outN"></span></p>
+        <div id="outList"></div>
       </div>
     </div>
   </div>
@@ -255,10 +258,20 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       return '<div><small><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + '</small><b>' + c + '</b><i> / ' + tot + '명</i></div>';
     }).join('');
     $('inN').textContent = ents.length + '명';
-    $('inList').innerHTML = ents.map(function (e) { return '<span class="chip">' + esc(e.n) + '<small>' + esc(short(e.g)) + ' · ' + e.t + '</small></span>'; }).join('') || '<span class="empty">없어요</span>';
+    var byName = function (a, b) { return a.localeCompare(b, 'ko'); };
+    var group = function (list, deps, ab) {
+      var h = deps.map(function (dp) {
+        var ns = list.filter(function (x) { return x.dep === dp; }).map(function (x) { return x.n; }).sort(byName);
+        if (!ns.length) return '';
+        return '<div class="grp"><p class="gh"><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + ' <span>' + ns.length + '명</span></p><div class="chips">'
+          + ns.map(function (n) { return '<span class="chip' + (ab ? ' ab' : '') + '">' + esc(n) + '</span>'; }).join('') + '</div></div>';
+      }).join('');
+      return h || '<span class="empty">' + (ab ? '모두 왔어요!' : '없어요') + '</span>';
+    };
+    $('inList').innerHTML = group(ents.map(function (e) { return { n: e.n, dep: e.dep }; }), ['중등부', '고등부', '교사'], false);
     var outs = students.filter(function (p) { return !p.at[last]; });
     $('outN').textContent = outs.length + '명';
-    $('outList').innerHTML = outs.map(function (p) { return '<span class="chip ab">' + esc(p.n) + '<small>' + esc(short(p.g)) + '</small></span>'; }).join('') || '<span class="empty">모두 왔어요!</span>';
+    $('outList').innerHTML = group(outs.map(function (p) { return { n: p.n, dep: p.dep }; }), ['중등부', '고등부'], true);
 
     // 주별 차트
     var ds = periodDays();
