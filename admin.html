@@ -163,7 +163,7 @@ td.nmc{font-weight:800}
 
   <div class="card warn">
     <h2>챙겨볼 아이들</h2>
-    <p class="cap">최근 예배에 3주 이상 연속으로 오지 않은 학생이에요.</p>
+    <p class="cap">최근 예배에 2주 이상 연속으로 오지 않은 학생이에요.</p>
     <div class="chips" id="miss"></div>
   </div>
 
@@ -200,7 +200,8 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
   }
   function enter(d) {
     DATA = prep(d); $('login').hidden = true; $('app').hidden = false;
-    var n = new Date(); $('upd').textContent = n.getHours() + ':' + ('0' + n.getMinutes()).slice(-2) + ' 기준 · 출석표 탭과 같은 기록이에요';
+    var n = new Date(), h = n.getHours();
+    $('upd').textContent = (n.getMonth() + 1) + '월 ' + n.getDate() + '일 (' + '일월화수목금토'.charAt(n.getDay()) + ') ' + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + ('0' + n.getMinutes()).slice(-2) + ' 기준 · 출석표 탭과 같은 기록이에요';
     render();
   }
   $('lf').onsubmit = function (e) {
@@ -318,7 +319,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       var k = 0; for (var i = all.length - 1; i >= 0 && !p.at[all[i]]; i--) k++;
       var lastSeen = null; for (var j = all.length - 1; j >= 0; j--) if (p.at[all[j]]) { lastSeen = all[j]; break; }
       return { p: p, k: k, lastSeen: lastSeen };
-    }).filter(function (x) { return x.k >= 3; }).sort(function (a, b) { return b.k - a.k; });
+    }).filter(function (x) { return x.k >= 2; }).sort(function (a, b) { return b.k - a.k; });
     $('miss').innerHTML = miss.map(function (x) {
       return '<span class="chip">' + esc(x.p.n) + '<small>' + esc(short(x.p.g)) + '</small><b>' + x.k + '주째</b><small>' + (x.lastSeen ? '마지막 ' + md(x.lastSeen) : '기록 없음') + '</small></span>';
     }).join('') || '<span class="empty">지금은 없어요. 모두 잘 나오고 있어요.</span>';
