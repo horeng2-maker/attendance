@@ -60,6 +60,18 @@ h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:22px 0 4px}
 .tline b{color:var(--ink)}
 #mo .bar{max-width:110px}
 #trend svg{display:block;width:100%;height:220px}
+.af{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.af label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub);flex:1 1 150px}
+.af input{min-height:46px;border:0;border-radius:14px;padding:0 14px;font-size:16px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;color:var(--ink)}
+.pick{cursor:pointer;border:0;font:inherit}
+.pick.on{color:#fff;background:linear-gradient(180deg,var(--co1),var(--co2));box-shadow:0 2px 0 var(--coe)}
+.k:disabled{opacity:.45;cursor:default;transform:none}
+.aact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 4px}
+#aMsg{font-weight:700;font-size:14px}
+#aMsg.ok{color:#2f7d5a}#aMsg.no{color:#b3261e}
+.chip .x{border:0;background:#ffe1d6;color:#b4532f;width:22px;height:22px;border-radius:50%;font-weight:800;cursor:pointer;line-height:1;padding:0;margin-left:2px}
+.chip .mn{font-size:11px;font-weight:700;color:#fff;background:#c9a77a;border-radius:99px;padding:1px 6px}
+.chip.ab{cursor:pointer}
 .grp{margin-bottom:12px}
 .gh{font-weight:800;font-size:14px;color:#3a2a14;margin-bottom:6px}
 .gh span{color:var(--sub);font-weight:700;margin-left:2px}
@@ -137,6 +149,20 @@ td.nmc{font-weight:800}
         <div id="outList"></div>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="adj">
+    <h2>출석 조정</h2>
+    <p class="cap">출석을 못 누른 사람이나 늦게 온 사람을 직접 넣고, 잘못 들어간 기록은 뺄 수 있어요. 위 결석 명단에서 이름을 눌러도 여기로 와요.</p>
+    <div class="af">
+      <label>날짜<input type="date" id="aDate"></label>
+      <label>도착 시간<input type="time" id="aTime"></label>
+    </div>
+    <div class="seg" id="aDep"></div>
+    <div class="chips" id="aNames" style="margin-top:12px"></div>
+    <div class="aact"><button class="k main" id="aAdd" disabled>출석 추가</button><p id="aMsg" role="status"></p></div>
+    <p class="sec">이 날 출석 <span class="tag" id="aN"></span> <small style="color:var(--sub);font-weight:600">이름 옆 ×를 누르면 출석이 취소돼요</small></p>
+    <div id="aList"></div>
   </div>
 
   <div class="ctl">
@@ -225,13 +251,13 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     var people = d.roster.map(function (r) { return { g: r[0], n: r[1], dep: deptOf(r[0]), at: {} }; });
     var days = {}, byDay = {};
     d.logs.forEach(function (l) {
-      var date = l[0], t = l[1], g = l[2], n = l[3];
+      var date = l[0], t = l[1], g = l[2], n = l[3], man = l[4] === '관리자 입력';
       var same = people.filter(function (p) { return p.n === n; });
       var p = same.filter(function (x) { return x.g === g; })[0] || (same.length === 1 ? same[0] : null);
       days[date] = 1;
       var who = p ? p.g + '|' + p.n : g + '|' + n;
       byDay[date] = byDay[date] || {};
-      if (!byDay[date][who] || t < byDay[date][who].t) byDay[date][who] = { t: t, n: n, g: p ? p.g : g, dep: deptOf(p ? p.g : g), p: p };
+      if (!byDay[date][who] || t < byDay[date][who].t) byDay[date][who] = { t: t, n: n, g: p ? p.g : g, dep: deptOf(p ? p.g : g), p: p, man: man };
       if (p && (!p.at[date] || t < p.at[date])) p.at[date] = t;
     });
     return { people: people, days: Object.keys(days).sort(), byDay: byDay };
@@ -260,6 +286,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     if (!last) {
       $('lastT').textContent = '아직 기록이 없어요'; $('lastC').textContent = '첫 출석이 기록되면 여기에 나와요.';
       ['inList', 'outList', 'trend', 'perD', 'mo', 'miss', 'pp', 'lastD', 'sum', 'tch'].forEach(function (i) { $(i).innerHTML = ''; });
+      renderAdj();
       return;
     }
     var day = DATA.byDay[last], ents = Object.keys(day).map(function (k) { return day[k]; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
@@ -277,7 +304,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
         var ns = list.filter(function (x) { return x.dep === dp; }).map(function (x) { return x.n; }).sort(byName);
         if (!ns.length) return '';
         return '<div class="grp"><p class="gh"><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + ' <span>' + ns.length + '명</span></p><div class="chips">'
-          + ns.map(function (n) { return '<span class="chip' + (ab ? ' ab' : '') + '">' + esc(n) + '</span>'; }).join('') + '</div></div>';
+          + ns.map(function (n) { return '<span class="chip' + (ab ? ' ab' : '') + '"' + (ab ? ' data-ab="' + esc(dp) + '|' + esc(n) + '" title="눌러서 출석 처리"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div></div>';
       }).join('');
       return h || '<span class="empty">' + (ab ? '모두 왔어요!' : '없어요') + '</span>';
     };
@@ -285,6 +312,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     var outs = students.filter(function (p) { return !p.at[last]; });
     $('outN').textContent = outs.length + '명';
     $('outList').innerHTML = group(outs.map(function (p) { return { n: p.n, dep: p.dep }; }), ['중등부', '고등부'], true);
+    renderAdj();
 
     // 기간 출석률 (학생만)
     var ds = periodDays();
@@ -382,6 +410,65 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px">' + g + xl + ln + '</svg>';
   }
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (DATA) trend(); }, 150); });
+  // ── 출석 조정 ──
+  var A = { date: '', dep: '중등부', g: '', n: '', busy: false };
+  var p2 = function (x) { return ('0' + x).slice(-2); };
+  var todayS = function () { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  var nowT = function () { var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  function defTime(date) {
+    if (date === todayS()) return nowT();
+    var o = DATA.byDay[date]; if (!o) return '11:00';
+    var ts = Object.keys(o).map(function (k) { return o[k].t; }).sort(); return ts.length ? ts[ts.length - 1] : '11:00';
+  }
+  function setDate(d) { A.date = d; $('aDate').value = d; $('aTime').value = defTime(d); A.g = A.n = ''; }
+  function renderAdj() {
+    if (!A.date) setDate(DATA.days[DATA.days.length - 1] || todayS());
+    seg('aDep', [['중등부', '중등부'], ['고등부', '고등부'], ['교사', '교사']], A.dep, function (v) { A.dep = v; A.g = A.n = ''; renderAdj(); });
+    var day = DATA.byDay[A.date] || {}, inSet = {};
+    Object.keys(day).forEach(function (k) { inSet[day[k].g + '|' + day[k].n] = 1; });
+    var cand = DATA.people.filter(function (p) { return p.dep === A.dep && !inSet[p.g + '|' + p.n]; })
+      .sort(function (a, b) { return a.g < b.g ? -1 : a.g > b.g ? 1 : a.n.localeCompare(b.n, 'ko'); });
+    $('aNames').innerHTML = cand.length ? cand.map(function (p) {
+      return '<button class="chip pick' + (A.g === p.g && A.n === p.n ? ' on' : '') + '" data-p="' + esc(p.g) + '|' + esc(p.n) + '">' + esc(p.n) + (p.dep === '교사' ? '' : ' <small>' + esc(short(p.g)) + '</small>') + '</button>';
+    }).join('') : '<span class="empty">이 날 ' + A.dep + '은(는) 모두 출석으로 기록돼 있어요.</span>';
+    $('aAdd').disabled = A.busy || !(A.g && A.n);
+    var ents = Object.keys(day).map(function (k) { return day[k]; });
+    $('aN').textContent = ents.length + '명';
+    $('aList').innerHTML = ents.length ? ['중등부', '고등부', '교사'].map(function (dp) {
+      var L = ents.filter(function (e) { return e.dep === dp; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'ko'); });
+      if (!L.length) return '';
+      return '<div class="grp"><p class="gh"><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + ' <span>' + L.length + '명</span></p><div class="chips">' + L.map(function (e) {
+        return '<span class="chip">' + esc(e.n) + '<small>' + e.t + '</small>' + (e.man ? '<span class="mn">직접</span>' : '') + '<button class="x" aria-label="' + esc(e.n) + ' 출석 취소" data-rm="' + esc(e.g) + '|' + esc(e.n) + '">×</button></span>';
+      }).join('') + '</div></div>';
+    }).join('') : '<span class="empty">이 날은 출석 기록이 없어요.</span>';
+  }
+  function msg(t, ok) { $('aMsg').textContent = t; $('aMsg').className = ok ? 'ok' : 'no'; }
+  function call(o, done) {
+    A.busy = true; renderAdj();
+    o.key = KEY;
+    fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(o) }).then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.error) { A.busy = false; renderAdj(); return msg(r.error, false); }
+        return load().then(function (d) { A.busy = false; if (d.error) return msg(d.error, false); DATA = prep(d); A.g = A.n = ''; render(); msg(done, true); });
+      }).catch(function () { A.busy = false; renderAdj(); msg('연결하지 못했어요. 다시 시도해 주세요.', false); });
+  }
+  $('aDate').onchange = function () { if ($('aDate').value) { setDate($('aDate').value); $('aMsg').textContent = ''; renderAdj(); } };
+  $('aNames').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b) return; var v = b.getAttribute('data-p').split('|'); A.g = v[0]; A.n = v[1]; renderAdj(); };
+  $('aAdd').onclick = function () {
+    var t = $('aTime').value; if (!/^\d{2}:\d{2}$/.test(t)) return msg('도착 시간을 넣어주세요.', false);
+    var n = A.n; call({ api: 'add', date: A.date, time: t, grade: A.g, name: n }, n + ' 출석을 추가했어요.');
+  };
+  $('aList').onclick = function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b || A.busy) return; var v = b.getAttribute('data-rm').split('|');
+    if (!confirm(mdk(A.date) + ' ' + v[1] + '의 출석을 취소할까요?')) return;
+    call({ api: 'remove', date: A.date, grade: v[0], name: v[1] }, v[1] + ' 출석을 취소했어요.');
+  };
+  $('outList').onclick = function (e) {
+    var c = e.target.closest('[data-ab]'); if (!c) return; var v = c.getAttribute('data-ab').split('|');
+    var last = DATA.days[DATA.days.length - 1]; setDate(last); A.dep = v[0];
+    var p = DATA.people.filter(function (x) { return x.dep === v[0] && x.n === v[1]; })[0]; if (p) { A.g = p.g; A.n = p.n; }
+    $('aMsg').textContent = ''; renderAdj(); $('adj').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   function bars(id, rows) {
     var mx = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r.v.reduce(function (a, b) { return a + b[1]; }, 0); }).concat([0])));
     $(id).innerHTML = rows.length ? rows.map(function (r) {
