@@ -61,7 +61,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:22px 0 4px}
 #mo .bar{max-width:110px}
 #trend svg{display:block;width:100%;height:220px}
 .af{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.af label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub);flex:1 1 150px}
+.af label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub);flex:0 1 260px}
 .af input{min-height:46px;border:0;border-radius:14px;padding:0 14px;font-size:16px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;color:var(--ink)}
 .pick{cursor:pointer;border:0;font:inherit}
 .pick.on{color:#fff;background:linear-gradient(180deg,var(--co1),var(--co2));box-shadow:0 2px 0 var(--coe)}
@@ -153,10 +153,9 @@ td.nmc{font-weight:800}
 
   <div class="card" id="adj">
     <h2>출석 조정</h2>
-    <p class="cap">출석을 못 누른 사람이나 늦게 온 사람을 직접 넣고, 잘못 들어간 기록은 뺄 수 있어요. 위 결석 명단에서 이름을 눌러도 여기로 와요.</p>
+    <p class="cap">출석을 못 누른 사람을 출석으로 넣거나, 잘못 들어간 기록을 뺄 수 있어요. 직접 넣은 출석은 시간 없이 <b>직접</b>으로 표시돼요. 위 결석 명단에서 이름을 눌러도 여기로 와요.</p>
     <div class="af">
       <label>날짜<input type="date" id="aDate"></label>
-      <label>도착 시간<input type="time" id="aTime"></label>
     </div>
     <div class="seg" id="aDep"></div>
     <div class="chips" id="aNames" style="margin-top:12px"></div>
@@ -251,7 +250,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     var people = d.roster.map(function (r) { return { g: r[0], n: r[1], dep: deptOf(r[0]), at: {} }; });
     var days = {}, byDay = {};
     d.logs.forEach(function (l) {
-      var date = l[0], t = l[1], g = l[2], n = l[3], man = l[4] === '관리자 입력';
+      var date = l[0], man = l[4] === '관리자 입력', t = l[1] || (man ? '직접' : ''), g = l[2], n = l[3];
       var same = people.filter(function (p) { return p.n === n; });
       var p = same.filter(function (x) { return x.g === g; })[0] || (same.length === 1 ? same[0] : null);
       days[date] = 1;
@@ -301,14 +300,14 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     var byName = function (a, b) { return a.localeCompare(b, 'ko'); };
     var group = function (list, deps, ab) {
       var h = deps.map(function (dp) {
-        var ns = list.filter(function (x) { return x.dep === dp; }).map(function (x) { return x.n; }).sort(byName);
+        var xs = list.filter(function (x) { return x.dep === dp; }).sort(function (a, b) { return byName(a.n, b.n); }), ns = xs.map(function (x) { return x.n; });
         if (!ns.length) return '';
         return '<div class="grp"><p class="gh"><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + ' <span>' + ns.length + '명</span></p><div class="chips">'
-          + ns.map(function (n) { return '<span class="chip' + (ab ? ' ab' : '') + '"' + (ab ? ' data-ab="' + esc(dp) + '|' + esc(n) + '" title="눌러서 출석 처리"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div></div>';
+          + xs.map(function (x) { var n = x.n; return '<span class="chip' + (ab ? ' ab' : '') + '"' + (ab ? ' data-ab="' + esc(dp) + '|' + esc(n) + '" title="눌러서 출석 처리"' : '') + '>' + esc(n) + (x.man ? '<span class="mn">직접</span>' : '') + '</span>'; }).join('') + '</div></div>';
       }).join('');
       return h || '<span class="empty">' + (ab ? '모두 왔어요!' : '없어요') + '</span>';
     };
-    $('inList').innerHTML = group(ents.map(function (e) { return { n: e.n, dep: e.dep }; }), ['중등부', '고등부', '교사'], false);
+    $('inList').innerHTML = group(ents.map(function (e) { return { n: e.n, dep: e.dep, man: e.man }; }), ['중등부', '고등부', '교사'], false);
     var outs = students.filter(function (p) { return !p.at[last]; });
     $('outN').textContent = outs.length + '명';
     $('outList').innerHTML = group(outs.map(function (p) { return { n: p.n, dep: p.dep }; }), ['중등부', '고등부'], true);
@@ -355,7 +354,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
     // 개인별 표
     $('ppC').textContent = PERS.filter(function (x) { return x[0] === PER; })[0][1] + ' 기준 · 예배 ' + ds.length + '번 중 출석 횟수예요. 제목을 누르면 정렬돼요.';
     var list = people.map(function (p) {
-      var att = ds.filter(function (d) { return p.at[d]; }), mins = att.map(function (d) { return toMin(p.at[d]); });
+      var att = ds.filter(function (d) { return p.at[d]; }), mins = att.filter(function (d) { return /^\d/.test(p.at[d]); }).map(function (d) { return toMin(p.at[d]); });
       var lastSeen = null; for (var j = all.length - 1; j >= 0; j--) if (p.at[all[j]]) { lastSeen = all[j]; break; }
       return { p: p, c: att.length, r: pct(att.length, ds.length), avg: mins.length ? mins.reduce(function (a, b) { return a + b; }, 0) / mins.length : null, last: lastSeen };
     }).filter(function (x) { return !Q || x.p.n.indexOf(Q) >= 0; });
@@ -415,12 +414,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
   var p2 = function (x) { return ('0' + x).slice(-2); };
   var todayS = function () { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
   var nowT = function () { var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
-  function defTime(date) {
-    if (date === todayS()) return nowT();
-    var o = DATA.byDay[date]; if (!o) return '11:00';
-    var ts = Object.keys(o).map(function (k) { return o[k].t; }).sort(); return ts.length ? ts[ts.length - 1] : '11:00';
-  }
-  function setDate(d) { A.date = d; $('aDate').value = d; $('aTime').value = defTime(d); A.g = A.n = ''; }
+  function setDate(d) { A.date = d; $('aDate').value = d; A.g = A.n = ''; }
   function renderAdj() {
     if (!A.date) setDate(DATA.days[DATA.days.length - 1] || todayS());
     seg('aDep', [['중등부', '중등부'], ['고등부', '고등부'], ['교사', '교사']], A.dep, function (v) { A.dep = v; A.g = A.n = ''; renderAdj(); });
@@ -438,7 +432,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
       var L = ents.filter(function (e) { return e.dep === dp; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'ko'); });
       if (!L.length) return '';
       return '<div class="grp"><p class="gh"><i class="dot" style="background:' + COL[dp] + '"></i>' + dp + ' <span>' + L.length + '명</span></p><div class="chips">' + L.map(function (e) {
-        return '<span class="chip">' + esc(e.n) + '<small>' + e.t + '</small>' + (e.man ? '<span class="mn">직접</span>' : '') + '<button class="x" aria-label="' + esc(e.n) + ' 출석 취소" data-rm="' + esc(e.g) + '|' + esc(e.n) + '">×</button></span>';
+        return '<span class="chip">' + esc(e.n) + (e.man ? '<span class="mn">직접</span>' : '<small>' + e.t + '</small>') + '<button class="x" aria-label="' + esc(e.n) + ' 출석 취소" data-rm="' + esc(e.g) + '|' + esc(e.n) + '">×</button></span>';
       }).join('') + '</div></div>';
     }).join('') : '<span class="empty">이 날은 출석 기록이 없어요.</span>';
   }
@@ -455,8 +449,7 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
   $('aDate').onchange = function () { if ($('aDate').value) { setDate($('aDate').value); $('aMsg').textContent = ''; renderAdj(); } };
   $('aNames').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b) return; var v = b.getAttribute('data-p').split('|'); A.g = v[0]; A.n = v[1]; renderAdj(); };
   $('aAdd').onclick = function () {
-    var t = $('aTime').value; if (!/^\d{2}:\d{2}$/.test(t)) return msg('도착 시간을 넣어주세요.', false);
-    var n = A.n; call({ api: 'add', date: A.date, time: t, grade: A.g, name: n }, n + ' 출석을 추가했어요.');
+    var n = A.n; call({ api: 'add', date: A.date, grade: A.g, name: n }, n + ' 출석을 추가했어요.');
   };
   $('aList').onclick = function (e) {
     var b = e.target.closest('[data-rm]'); if (!b || A.busy) return; var v = b.getAttribute('data-rm').split('|');

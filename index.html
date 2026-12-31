@@ -171,9 +171,9 @@ var API = 'https://script.google.com/macros/s/AKfycbyP9p_hkd7Pfj-tuQQzOLILIWAwRA
         busy = false; $('go').classList.remove('busy'); $('go').textContent = '출석';
         $('dn').textContent = n + (g === '교사' ? ' 선생님' : '');
         $('bl').innerHTML = g === '교사' ? '사랑합니다' : '환영하고<br>축복해';
-        $('dt').textContent = r.time;
+        $('dt').textContent = r.time || '출석 완료';
         var T = g === '교사';
-        $('dm').textContent = r.dup ? '오늘은 이미 ' + r.time + (T ? '에 출석하셨어요.' : '에 출석했어요.') : (T ? '오늘도 함께해 주셔서 감사합니다.' : '오늘도 와줘서 고마워요.');
+        $('dm').textContent = r.dup ? (r.time ? '오늘은 이미 ' + r.time + (T ? '에 출석하셨어요.' : '에 출석했어요.') : '오늘은 이미 출석으로 기록돼 있어요.') : (T ? '오늘도 함께해 주셔서 감사합니다.' : '오늘도 와줘서 고마워요.');
         $('main').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
         if (!r.dup) confetti();
       })
